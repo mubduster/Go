@@ -22,7 +22,6 @@ var B uint8 = 224
 var wallX bool
 var wallY bool
 var grav bool = true
-// var circleGrav bool = true
 var bR uint8 = 0
 var bG uint8 = 0
 var bB uint8 = 0
@@ -44,21 +43,31 @@ var newSpeedX float32
 var newSpeedY float32
 var didBounce bool = false
 var gravityCircle float32 
+type Cursor struct {
+	cursorAreaCircle rl.Vector2
+	cursor rl.Vector2
+	cursorDelta rl.Vector2
+	cursorRec bool
+	cursorCircle bool
+	Zoom float32 
+}
 
 
 func main(){
+	Cursor := Cursor{ cursorAreaCircle: rl.NewVector2(0,0), cursor: rl.NewVector2(0,0), cursorDelta: rl.NewVector2(0,0), cursorRec: false, cursorCircle: false, Zoom: 0.8}
+	
 	rl.SetConfigFlags(rl.FlagWindowResizable | rl.FlagWindowMaximized) // Game window customization
 	rl.InitWindow(0, 0, "Basic Window") // Open new game window
 	
 	defer rl.CloseWindow() // Close window when closed or Esc pressed
-
+	
 	rl.SetTargetFPS(60)
 
 	const worldWidth float32 = 6500
 	const worldHeight float32 = 6500
-
+	
 	const gridSpacing float32 = 200
-	const padding float32 = 1000
+	const padding float32 = 10000
 	
 	x := worldWidth - 200
 	y := worldHeight - 200
@@ -71,17 +80,16 @@ func main(){
 	
 	stageCircle := rl.NewVector2(worldWidth/2 , worldHeight - 100)
 	radius := float32(100)
-
+	
 	
 	for !rl.WindowShouldClose() {
+		rl.HideCursor()
 		// screen setup ------------------------------------------------------------------------------------------------------------------------------------------
 		screenWidth, screenHeight := float32(rl.GetScreenWidth()), float32(rl.GetScreenHeight())
 		halfScreenWidth, halfScreenHeight := int32(screenWidth/2), int32(screenHeight/2)
 		//--------------------------------------------------------------------------------------------------------------------------------------------------------
 		
 		dT := rl.GetFrameTime()
-
-		cursorAreaCircle := rl.GetMousePosition()
 		
 		// rectangle drag ----------------------------------------------------------------------------------------------------------------------------------------
 		if !(rl.IsKeyDown(rl.KeyRight) || rl.IsKeyDown(rl.KeyD)) && !(rl.IsKeyDown(rl.KeyLeft) || rl.IsKeyDown(rl.KeyA)) {
@@ -90,7 +98,7 @@ func main(){
 				if speedX < 0 {
 					speedX = 0
 				}
-			}else if speedX < 0 {
+				}else if speedX < 0 {
 				speedX += drag * dT
 				if speedX > 0 {
 					speedX = 0
@@ -137,16 +145,16 @@ func main(){
 		//---------------------------------------------------------------------------------------------------------------------------------------------------------
 		
 		// movement controls + max movement speed -----------------------------------------------------------------------------------------------------------------
-		if (rl.IsKeyDown(rl.KeyUp) || rl.IsKeyDown(rl.KeyW)) && y > 0 && int32(speedY) >= -int32(maxSpeed){
+		if (rl.IsKeyDown(rl.KeyUp) || rl.IsKeyDown(rl.KeyW)) && y > 0 && int32(speedY) >= -int32(maxSpeed) && !Cursor.cursorRec{
 			speedY -= acceleration * dT
 		}
-		if (rl.IsKeyDown(rl.KeyDown) || rl.IsKeyDown(rl.KeyS)) && y+200 < worldHeight && int32(speedY) <= int32(maxSpeed){
+		if (rl.IsKeyDown(rl.KeyDown) || rl.IsKeyDown(rl.KeyS)) && y+200 < worldHeight && int32(speedY) <= int32(maxSpeed) && !Cursor.cursorRec{
 			speedY += acceleration * dT
 		}
-		if (rl.IsKeyDown(rl.KeyRight) || rl.IsKeyDown(rl.KeyD)) && x+300 < worldWidth && int32(speedX) <= int32(maxSpeed){
+		if (rl.IsKeyDown(rl.KeyRight) || rl.IsKeyDown(rl.KeyD)) && x+300 < worldWidth && int32(speedX) <= int32(maxSpeed) && !Cursor.cursorRec{
 			speedX += acceleration * dT
 		}
-		if (rl.IsKeyDown(rl.KeyLeft) || rl.IsKeyDown(rl.KeyA)) && x > 0 && int32(speedX) >= -int32(maxSpeed){
+		if (rl.IsKeyDown(rl.KeyLeft) || rl.IsKeyDown(rl.KeyA)) && x > 0 && int32(speedX) >= -int32(maxSpeed) && !Cursor.cursorRec{
 			speedX -= acceleration * dT
 		}
 		//----------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -205,7 +213,7 @@ func main(){
 		//----------------------------------------------------------------------------------------------------------------------------------------------------------
 		
 		// gravity rectangle ---------------------------------------------------------------------------------------------------------------------------------------
-		if (y+20 <= worldHeight && speedY >= -0.5) && !((x + 300 > stageCircle.X - 10 && x < stageCircle.X + 10) && (y + 200 > stageCircle.Y - radius - 0.4 && y + 200 < stageCircle.Y -radius +0.4)){
+		if (y+20 <= worldHeight && speedY >= -0.5) && !((x + 300 > stageCircle.X - 10 && x < stageCircle.X + 10) && (y + 200 > stageCircle.Y - radius - 5 && y + 200 < stageCircle.Y -radius + 5)) && !Cursor.cursorRec{
 			grav = true
 		}else {
 			grav = false
@@ -214,17 +222,17 @@ func main(){
 			grav = false
 		}
 		
-		if !rl.IsKeyDown(rl.KeyUp) && gravity < maxGravity && grav && speedY < maxSpeed{
+		if !rl.IsKeyDown(rl.KeyUp) && !rl.IsKeyDown(rl.KeyW) && gravity < maxGravity && grav && speedY < maxSpeed && !Cursor.cursorRec{
 			gravity += gravityForce
 			speedY += gravity * dT
-		}else if gravity > (maxGravity-1) && grav && speedY < maxSpeed{
+		}else if gravity > (maxGravity-1) && grav && speedY < maxSpeed && !rl.IsKeyDown(rl.KeyW){
 			speedY += gravity * dT
 		}else if !grav{
 			gravity = 0.0
 		}
 		//-----------------------------------------------------------------------------------------------------------------------------------------------------------
 		// gravity circle -------------------------------------------------------------------------------------------------------------------------------------------
-		if !((stageCircle.X + radius > x && stageCircle.X - radius < x + 300) && (stageCircle.Y + radius > y - 10 && stageCircle.Y + radius < y + 10)){
+		if !((stageCircle.X + radius > x && stageCircle.X - radius < x + 300) && (stageCircle.Y + radius > y - 10 && stageCircle.Y + radius < y + 10)) && !Cursor.cursorCircle{
 			if gravityCircle < maxGravity && circleSpeedY < maxSpeed && stageCircle.Y + radius > worldHeight - 1 {
 				gravityCircle += gravityForce
 				circleSpeedY += gravityCircle * dT
@@ -238,11 +246,13 @@ func main(){
 		boxPos := rl.NewVector2(x + 150 ,y + 100)
 		cameraOffset := rl.NewVector2(screenWidth/2, screenHeight/2)
 		
+		Cursor.Zoom = checkScroll(Cursor.Zoom)
+
 		camera := rl.Camera2D{
 			Target: boxPos,
 			Offset: cameraOffset,
 			Rotation: 0.0,
-			Zoom: 0.8,
+			Zoom: Cursor.Zoom,
 		}
 		//-----------------------------------------------------------------------------------------------------------------------------------------------------------
 		
@@ -281,6 +291,19 @@ func main(){
 		}
 		//-----------------------------------------------------------------------------------------------------------------------------------------------------------
 		
+		// mouse interaction ------------------------------------------------------------------------------------------------------------------------------------
+		Cursor.cursorAreaCircle, circleSpeedX, circleSpeedY, Cursor.cursorCircle = checkMouseLocationOverCircle(camera, stageCircle, radius, circleSpeedX, circleSpeedY)
+		stageCircle = Cursor.cursorAreaCircle
+		x, y, speedX, speedY, Cursor.cursorRec = checkMouseLocationOverRectangle(camera, player, speedX, speedY)
+		player = rl.NewRectangle(x, y, 300, 200)
+		Cursor.cursor = rl.GetMousePosition()
+
+		if Cursor.cursorRec {
+			speedX, speedY = 0.0, 0.0
+		}else if Cursor.cursorCircle {
+			circleSpeedX, circleSpeedY = 0.0, 0.0
+		}
+		//-----------------------------------------------------------------------------------------------------------------------------------------------------------
 
 		// render ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 		rl.BeginDrawing() // start frame 
@@ -324,9 +347,9 @@ func main(){
 		// render objects here needed to be with the camera----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 		rl.DrawText(fmt.Sprintf("Screen Width: %0.1f, Screen Height: %0.1f. halfScreenWidth: %0.1f, halfScreenHeight: %0.1f", screenWidth, screenHeight, float32(halfScreenWidth), float32(halfScreenHeight)), 10 , 40, 30, rl.GetColor(0x00FFFF77))
 		rl.DrawText(fmt.Sprintf("Use arrow keys to move the rectangle!"), 10, 90, 30, rl.GetColor(0x00FFFF77))
-		rl.DrawText(fmt.Sprintf("Speed X : %0.1f\nSpeed Y: %0.1f\nX: %0.1f\nY: %0.1f\nGravity: %0.1f\nGrav: %t:", speedX, speedY, x+150, y+100,gravity, grav), 10, 120, 30, rl.GetColor(0x00FFFF77))
+		rl.DrawText(fmt.Sprintf("Speed X : %0.1f\nSpeed Y: %0.1f\nX: %0.1f\nY: %0.1f\nGravity: %0.1f\nGrav: %t \nZoom: %0.1f", speedX, speedY, x+150, y+100,gravity, grav, camera.Zoom), 10, 120, 30, rl.GetColor(0x00FFFF77))
 		rl.DrawFPS(10, 10)
-		rl.DrawCircleV(cursorAreaCircle, 20, rl.GetColor(0xffff0044))
+		rl.DrawCircleV(Cursor.cursor, 20, rl.GetColor(0xffff0044))
 		//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 		rl.EndDrawing() // end frame
 		//------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
