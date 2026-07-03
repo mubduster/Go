@@ -97,7 +97,7 @@ func checkScroll(zoom float32) (float32) {
 
 	if zoom >= 3.0 {
 		zoom = 3.0
-	}else if zoom <= 0 {
+	}else if zoom < 0.1 {
 		zoom = 0.1
 	}
 
