@@ -23,11 +23,13 @@ var shiftBorderColor uint8 = 1
 var shiftGridColor uint8 = 1
 var shiftBorderDir uint8 = 1
 var shiftGridDir uint8 = 1
+
 type physics struct {
 	maxSpeed float32
 	acceleration float32
 	didBounce bool
 }
+
 type circle struct {
 	speedX float32
 	speedY float32
@@ -37,8 +39,9 @@ type circle struct {
 	circleTrail rl.Vector2
 	radius float32
 	drag float32 
+
 }
-var Circle circle
+
 type rectangle struct {
 	speedX float32
 	speedY float32
@@ -48,7 +51,7 @@ type rectangle struct {
 	y float32
 	drag float32
 }
-var Rectangle rectangle
+
 type gravity struct {
 	Rectangle float32
 	Circle float32
@@ -56,7 +59,7 @@ type gravity struct {
 	grav bool
 	force float32
 }
-var Border rl.Rectangle
+
 type Cursor struct {
 	cursorAreaCircle rl.Vector2
 	cursor rl.Vector2
@@ -64,6 +67,8 @@ type Cursor struct {
 	cursorCircle bool
 	Zoom float32 
 }
+
+var Border rl.Rectangle
 
 func main(){
 	
@@ -88,9 +93,7 @@ func main(){
 	var preX float32 = Rectangle.x
 	var preY float32 = Rectangle.y
 	
-	Circle.circle = rl.NewVector2(worldWidth/2 , worldHeight - 100)
-	Circle.radius = float32(100)
-	Circle.drag = 250
+	Circle := circle{circle: rl.NewVector2(worldWidth/2, worldHeight -100), circleTrail: rl.NewVector2(worldWidth/2, worldHeight - 100), radius: 100, drag: 250}
 
 	Gravity := gravity{Max: 3000, grav: false, force: 50}
 
