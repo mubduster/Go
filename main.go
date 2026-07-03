@@ -36,25 +36,26 @@ var maxSpeed float32 = 5000
 var acceleration float32 = 1500
 var drag float32 = 1100
 var circleDrag float32 = 250
-var gravity float32
 var gravityForce float32 = 50
-var maxGravity float32 = 3000
 var newSpeedX float32
 var newSpeedY float32
 var didBounce bool = false
-var gravityCircle float32 
+type gravity struct {
+	Rectangle float32
+	Circle float32
+	Max float32
+}
+var Gravity gravity 
+
 type Cursor struct {
 	cursorAreaCircle rl.Vector2
 	cursor rl.Vector2
-	cursorDelta rl.Vector2
 	cursorRec bool
 	cursorCircle bool
 	Zoom float32 
 }
 
-
 func main(){
-	Cursor := Cursor{ cursorAreaCircle: rl.NewVector2(0,0), cursor: rl.NewVector2(0,0), cursorDelta: rl.NewVector2(0,0), cursorRec: false, cursorCircle: false, Zoom: 0.8}
 	
 	rl.SetConfigFlags(rl.FlagWindowResizable | rl.FlagWindowMaximized) // Game window customization
 	rl.InitWindow(0, 0, "Basic Window") // Open new game window
@@ -74,15 +75,19 @@ func main(){
 	
 	var preX float32 = x
 	var preY float32 = y
-
+	
 	rectangleTexture := rl.LoadTexture("./textures/player.png")
 	defer rl.UnloadTexture(rectangleTexture)
 	
 	stageCircle := rl.NewVector2(worldWidth/2 , worldHeight - 100)
+	stageCircleTrail := stageCircle
 	radius := float32(100)
 	
+	Gravity.Max = 3000
+
+	Cursor := Cursor{ cursorAreaCircle: rl.NewVector2(0,0), cursor: rl.NewVector2(0,0), cursorRec: false, cursorCircle: false, Zoom: 0.8}
 	
-	for !rl.WindowShouldClose() {
+	for !rl.WindowShouldClose() {   // Game LOOP! <--------
 		rl.HideCursor()
 		// screen setup ------------------------------------------------------------------------------------------------------------------------------------------
 		screenWidth, screenHeight := float32(rl.GetScreenWidth()), float32(rl.GetScreenHeight())
@@ -222,22 +227,22 @@ func main(){
 			grav = false
 		}
 		
-		if !rl.IsKeyDown(rl.KeyUp) && !rl.IsKeyDown(rl.KeyW) && gravity < maxGravity && grav && speedY < maxSpeed && !Cursor.cursorRec{
-			gravity += gravityForce
-			speedY += gravity * dT
-		}else if gravity > (maxGravity-1) && grav && speedY < maxSpeed && !rl.IsKeyDown(rl.KeyW){
-			speedY += gravity * dT
+		if !rl.IsKeyDown(rl.KeyUp) && !rl.IsKeyDown(rl.KeyW) && Gravity.Rectangle < Gravity.Max && grav && speedY < maxSpeed && !Cursor.cursorRec{
+			Gravity.Rectangle += gravityForce
+			speedY += Gravity.Rectangle * dT
+		}else if Gravity.Rectangle > (Gravity.Max -1) && grav && speedY < maxSpeed && !rl.IsKeyDown(rl.KeyW){
+			speedY += Gravity.Rectangle * dT
 		}else if !grav{
-			gravity = 0.0
+			Gravity.Rectangle = 0.0
 		}
 		//-----------------------------------------------------------------------------------------------------------------------------------------------------------
 		// gravity circle -------------------------------------------------------------------------------------------------------------------------------------------
 		if !((stageCircle.X + radius > x && stageCircle.X - radius < x + 300) && (stageCircle.Y + radius > y - 10 && stageCircle.Y + radius < y + 10)) && !Cursor.cursorCircle{
-			if gravityCircle < maxGravity && circleSpeedY < maxSpeed && stageCircle.Y + radius > worldHeight - 1 {
-				gravityCircle += gravityForce
-				circleSpeedY += gravityCircle * dT
-			}else if gravityCircle > (maxGravity-1) && speedY < maxSpeed{
-				circleSpeedY += gravityCircle * dT
+			if Gravity.Circle < Gravity.Max && circleSpeedY < maxSpeed && stageCircle.Y + radius > worldHeight - 1 {
+				Gravity.Circle += gravityForce
+				circleSpeedY += Gravity.Circle * dT
+			}else if Gravity.Circle > (Gravity.Max -1) && speedY < maxSpeed{
+				circleSpeedY += Gravity.Circle * dT
 			}
 		}
 		//-----------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -278,7 +283,7 @@ func main(){
 		//-----------------------------------------------------------------------------------------------------------------------------------------------------------
 		
 		// collision check ------------------------------------------------------------------------------------------------------------------------------------------
-		newSpeedX, newSpeedY, stageCircle.X, stageCircle.Y, newCircleSpeedX, newCircleSpeedY, didBounce= HandleCollisionBetweenRecAndCircle(stageCircle, radius, player, speedX, speedY, circleSpeedX, circleSpeedY)
+		newSpeedX, newSpeedY, stageCircle.X, stageCircle.Y, newCircleSpeedX, newCircleSpeedY, didBounce =  HandleCollisionBetweenRecAndCircle(stageCircle, radius, player, speedX, speedY, circleSpeedX, circleSpeedY)
 
 		if didBounce {
 			speedX = newSpeedX
@@ -309,9 +314,9 @@ func main(){
 		rl.BeginDrawing() // start frame 
 		
 		// render objects here needed to be with the camera----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-		rl.ClearBackground(rl.NewColor(R, G, B, 225))
+		rl.ClearBackground(rl.NewColor(R, G, B, 225))  // Draw Background
 
-		Border := rl.NewRectangle(borderStart.X, borderStart.Y, borderEnd.X, borderEnd.Y)
+		Border := rl.NewRectangle(borderStart.X, borderStart.Y, borderEnd.X, borderEnd.Y)  // Bordor vectors setup
 		
 		//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------	
 		
@@ -319,45 +324,48 @@ func main(){
 		rl.BeginMode2D(camera) // camera setup + start frame
 		//render objects here to stay with the stage-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 		
-		for gridV := -padding; gridV <= worldWidth+padding; gridV += gridSpacing {
+		for gridV := -padding; gridV <= worldWidth+padding; gridV += gridSpacing {  // Draw Vertical Grid
 			lineStart := rl.NewVector2(gridV, -padding)
 			lineEnd := rl.NewVector2(gridV, worldHeight+padding)
-			rl.DrawLineEx(lineStart, lineEnd, 5.0, rl.NewColor(gR, gG, gB, 255))
+			rl.DrawLineEx(lineStart, lineEnd, 5.0, rl.NewColor(gR, gG, gB, 255))  // Draw Grid
 		}
-		for gridH := -padding; gridH <= worldWidth+padding; gridH += gridSpacing {
+		for gridH := -padding; gridH <= worldWidth+padding; gridH += gridSpacing {  // Draw Horizontal Grid 
 			lineStart := rl.NewVector2(-padding, gridH)
 			lineEnd	:= rl.NewVector2(worldWidth+padding, gridH)
-			rl.DrawLineEx(lineStart, lineEnd, 5.0, rl.NewColor(gR, gG, gB, 255))
+			rl.DrawLineEx(lineStart, lineEnd, 5.0, rl.NewColor(gR, gG, gB, 255))  // Draw Grid
 		}
 
-		rl.DrawRectangle(int32(preX), int32(preY), 300, 200, rl.GetColor(0x000044ff))
-		rl.DrawRectangle(int32(x), int32(y), 300, 200, rl.ColorFromHSV(hueShift,0.0,0.0))
+		rl.DrawRectangle(int32(preX), int32(preY), 300, 200, rl.GetColor(0x000044ff))  // Trail of Rectangle Shape 
+		// rl.DrawRectangle(int32(x), int32(y), 300, 200, rl.ColorFromHSV(hueShift,0.0,0.0))  // Old script. no use to me but I'll keep it to always be able to see how it started
 		
-		rl.DrawTexturePro(rectangleTexture, textureSource, player, origin, 0.0, rl.White)
+		rl.DrawTexturePro(rectangleTexture, textureSource, player, origin, 0.0, rl.White)  // Texture of Rectangle Shape
 		
-		rl.DrawText("Bouncy ractnagle", int32(x)+15, int32(y+80), 30, rl.ColorFromHSV(hueShift/2,-1.0,-1.0))
+		rl.DrawText("Bouncy ractnagle", int32(x)+15, int32(y+80), 30, rl.ColorFromHSV(hueShift/2,-1.0,-1.0))  // Text on Rectangle Shape
+		
+		rl.DrawCircleV(stageCircleTrail, radius, rl.GetColor(0x8b0000ff))  // trail of Circle shape
+		rl.DrawCircleV(stageCircle, radius, rl.Red)  // Circle Shape
 
-		rl.DrawCircleV(stageCircle, radius, rl.Red)
-
-		rl.DrawRectangleLinesEx(Border, 20.0, rl.NewColor(bR, bG, bB, 255))
+		rl.DrawRectangleLinesEx(Border, 20.0, rl.NewColor(bR, bG, bB, 255))  // Border Box
 		//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 		
 		rl.EndMode2D() // camera end frame
 
 		// render objects here needed to be with the camera----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-		rl.DrawText(fmt.Sprintf("Screen Width: %0.1f, Screen Height: %0.1f. halfScreenWidth: %0.1f, halfScreenHeight: %0.1f", screenWidth, screenHeight, float32(halfScreenWidth), float32(halfScreenHeight)), 10 , 40, 30, rl.GetColor(0x00FFFF77))
-		rl.DrawText(fmt.Sprintf("Use arrow keys to move the rectangle!"), 10, 90, 30, rl.GetColor(0x00FFFF77))
-		rl.DrawText(fmt.Sprintf("Speed X : %0.1f\nSpeed Y: %0.1f\nX: %0.1f\nY: %0.1f\nGravity: %0.1f\nZoom: %0.1f", speedX, speedY, x+150, y+100,gravity, camera.Zoom), 10, 120, 30, rl.GetColor(0x00FFFF77))
-		rl.DrawFPS(10, 10)
-		rl.DrawCircleV(Cursor.cursor, 20, rl.GetColor(0xffff0044))
+		rl.DrawText(fmt.Sprintf("Screen Width: %0.1f, Screen Height: %0.1f. halfScreenWidth: %0.1f, halfScreenHeight: %0.1f", screenWidth, screenHeight, float32(halfScreenWidth), float32(halfScreenHeight)), 10 , 40, 30, rl.GetColor(0x00FFFF77))  // Screen information Text
+		rl.DrawText(fmt.Sprintln("Use arrow keys or W A S D to move the rectangle!"), 10, 90, 30, rl.GetColor(0x00FFFF77))  // Controls Text
+		rl.DrawText(fmt.Sprintf("Speed X : %0.1f\nSpeed Y: %0.1f\nX: %0.1f\nY: %0.1f\nGravity: %0.1f\nZoom: %0.1f", speedX, speedY, x+150, y+100, Gravity.Rectangle, camera.Zoom), 10, 120, 30, rl.GetColor(0x00FFFF77))  // Extra information Text
+		rl.DrawFPS(10, 10)  // Fps Text
+
+		rl.DrawCircleV(Cursor.cursor, 20, rl.GetColor(0xffff0044))  // Cursor indicator
 		//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 		rl.EndDrawing() // end frame
 		//------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
-		// trailing rectangle movement ------------------------------------------------------------------------------------------------------------------------------
+		// trailing movement setup ----------------------------------------------------------------------------------------------------------------------------------
 		preX = x
 		preY = y
+		stageCircleTrail = stageCircle
 		//-----------------------------------------------------------------------------------------------------------------------------------------------------------
 	}	
 }
