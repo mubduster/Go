@@ -6,25 +6,26 @@ import (
 
 var shouldDragRec bool
 var shouldDragCircle bool
-var lastDragDelta rl.Vector2
+var lastDragDeltaRec rl.Vector2
+var lastDragDeltaCircle rl.Vector2
 
-func checkMouseLocationOverCircle(camera2D rl.Camera2D,circlePos rl.Vector2, radius, speedX, speedY float32) (rl.Vector2, float32, float32, bool) {
+func checkMouseLocationOverCircle(camera2D rl.Camera2D,circlePos rl.Vector2, radius float32, speedX, speedY *float32) (rl.Vector2, bool) {
 	cursor := rl.GetMousePosition()
 	cursorMap := rl.GetScreenToWorld2D(cursor, camera2D)
 	cursorDelta := rl.GetMouseDelta()
 
 	if rl.IsMouseButtonDown(rl.MouseLeftButton) && rl.CheckCollisionPointCircle(cursorMap, circlePos, radius) && !shouldDragRec {
 		shouldDragCircle = true
-		}else if rl.IsMouseButtonReleased(rl.MouseLeftButton) {
-			shouldDragCircle = false
-			cursorDeltaMap := rl.Vector2Scale(cursorDelta, 1.0/camera2D.Zoom)
-			speedX += lastDragDelta.X + cursorDeltaMap.X * 1.7
-			speedY += lastDragDelta.Y + cursorDeltaMap.Y * 1.7
+	}else if rl.IsMouseButtonReleased(rl.MouseLeftButton) && shouldDragCircle {
+		shouldDragCircle = false
+		cursorDeltaMap := rl.Vector2Scale(cursorDelta, 1.0/camera2D.Zoom)
+		*speedX += lastDragDeltaCircle.X + cursorDeltaMap.X * 1.7
+		*speedY += lastDragDeltaCircle.Y + cursorDeltaMap.Y * 1.7
 	}
 
 	if shouldDragCircle {
 		cursorDeltaMap := rl.Vector2Scale(cursorDelta, 1.0/camera2D.Zoom)
-		lastDragDelta = cursorDeltaMap
+		lastDragDeltaCircle = cursorDeltaMap
 		
 		circlePos.X = cursorMap.X
 		circlePos.Y = cursorMap.Y
@@ -40,29 +41,29 @@ func checkMouseLocationOverCircle(camera2D rl.Camera2D,circlePos rl.Vector2, rad
 			circlePos.Y -= 20.0
 		}
 
-		return circlePos, speedX, speedY, true
+		return circlePos, true
 
 	}
-	return circlePos,speedX, speedY, false
+	return circlePos, false
 }
 
-func checkMouseLocationOverRectangle(camera2D rl.Camera2D, recPos rl.Rectangle, speedRecX , speedRecY float32) (float32, float32, float32, float32, bool) {
+func checkMouseLocationOverRectangle(camera2D rl.Camera2D, recPos rl.Rectangle, speedRecX , speedRecY *float32) (float32, float32, bool) {
 	cursor := rl.GetMousePosition()
 	cursorMap := rl.GetScreenToWorld2D(cursor, camera2D)
 	cursorDelta := rl.GetMouseDelta()
 
 	if rl.IsMouseButtonDown(rl.MouseLeftButton) && rl.CheckCollisionPointRec(cursorMap, recPos) && !shouldDragCircle {
 		shouldDragRec = true
-	}else if rl.IsMouseButtonReleased(rl.MouseLeftButton) {
+	}else if rl.IsMouseButtonReleased(rl.MouseLeftButton) && shouldDragRec{
 		shouldDragRec = false
 		cursorDeltaMap := rl.Vector2Scale(cursorDelta, 1.0/camera2D.Zoom)
-		speedRecX += lastDragDelta.X + cursorDeltaMap.X
-		speedRecY += lastDragDelta.Y + cursorDeltaMap.Y 
+		*speedRecX += lastDragDeltaRec.X + cursorDeltaMap.X * 2
+		*speedRecY += lastDragDeltaRec.Y + cursorDeltaMap.Y * 2
 	}
 
 	if shouldDragRec {
 		cursorDeltaMap := rl.Vector2Scale(cursorDelta, 1.0/camera2D.Zoom)
-		lastDragDelta = cursorDeltaMap
+		lastDragDeltaRec = cursorDeltaMap
 		
 		recPos.X += cursorDeltaMap.X 
 		recPos.Y += cursorDeltaMap.Y 
@@ -78,11 +79,11 @@ func checkMouseLocationOverRectangle(camera2D rl.Camera2D, recPos rl.Rectangle, 
 			recPos.Y -= 20.0
 		}
 
-		return recPos.X, recPos.Y, speedRecX, speedRecY, true
+		return recPos.X, recPos.Y, true
 		
 	}
 
-	return recPos.X, recPos.Y, speedRecX, speedRecY, false
+	return recPos.X, recPos.Y, false
 }
 
 func checkScroll(zoom float32) (float32) {

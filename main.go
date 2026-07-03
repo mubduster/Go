@@ -292,9 +292,9 @@ func main(){
 		//-----------------------------------------------------------------------------------------------------------------------------------------------------------
 		
 		// mouse interaction ------------------------------------------------------------------------------------------------------------------------------------
-		Cursor.cursorAreaCircle, circleSpeedX, circleSpeedY, Cursor.cursorCircle = checkMouseLocationOverCircle(camera, stageCircle, radius, circleSpeedX, circleSpeedY)
+		Cursor.cursorAreaCircle, Cursor.cursorCircle = checkMouseLocationOverCircle(camera, stageCircle, radius, &circleSpeedX, &circleSpeedY)
 		stageCircle = Cursor.cursorAreaCircle
-		x, y, speedX, speedY, Cursor.cursorRec = checkMouseLocationOverRectangle(camera, player, speedX, speedY)
+		x, y, Cursor.cursorRec = checkMouseLocationOverRectangle(camera, player, &speedX, &speedY)
 		player = rl.NewRectangle(x, y, 300, 200)
 		Cursor.cursor = rl.GetMousePosition()
 
@@ -347,7 +347,7 @@ func main(){
 		// render objects here needed to be with the camera----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 		rl.DrawText(fmt.Sprintf("Screen Width: %0.1f, Screen Height: %0.1f. halfScreenWidth: %0.1f, halfScreenHeight: %0.1f", screenWidth, screenHeight, float32(halfScreenWidth), float32(halfScreenHeight)), 10 , 40, 30, rl.GetColor(0x00FFFF77))
 		rl.DrawText(fmt.Sprintf("Use arrow keys to move the rectangle!"), 10, 90, 30, rl.GetColor(0x00FFFF77))
-		rl.DrawText(fmt.Sprintf("Speed X : %0.1f\nSpeed Y: %0.1f\nX: %0.1f\nY: %0.1f\nGravity: %0.1f\nGrav: %t \nZoom: %0.1f", speedX, speedY, x+150, y+100,gravity, grav, camera.Zoom), 10, 120, 30, rl.GetColor(0x00FFFF77))
+		rl.DrawText(fmt.Sprintf("Speed X : %0.1f\nSpeed Y: %0.1f\nX: %0.1f\nY: %0.1f\nGravity: %0.1f\nZoom: %0.1f", speedX, speedY, x+150, y+100,gravity, camera.Zoom), 10, 120, 30, rl.GetColor(0x00FFFF77))
 		rl.DrawFPS(10, 10)
 		rl.DrawCircleV(Cursor.cursor, 20, rl.GetColor(0xffff0044))
 		//-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
