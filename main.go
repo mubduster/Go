@@ -105,7 +105,6 @@ func main(){
 		rl.HideCursor()
 		// screen setup ------------------------------------------------------------------------------------------------------------------------------------------
 		screenWidth, screenHeight := float32(rl.GetScreenWidth()), float32(rl.GetScreenHeight())
-		halfScreenWidth, halfScreenHeight := int32(screenWidth/2), int32(screenHeight/2)
 		//--------------------------------------------------------------------------------------------------------------------------------------------------------
 		
 		dT := rl.GetFrameTime()
