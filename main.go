@@ -365,9 +365,7 @@ func main(){
 		rl.EndMode2D() // camera end frame
 
 		// render objects here needed to be with the camera----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-		rl.DrawText(fmt.Sprintf("Screen Width: %0.1f, Screen Height: %0.1f. halfScreenWidth: %0.1f, halfScreenHeight: %0.1f", screenWidth, screenHeight, float32(halfScreenWidth), float32(halfScreenHeight)), 10 , 40, 30, rl.GetColor(0x00FFFF77))  // Screen information Text
 		rl.DrawText(fmt.Sprintln("Use arrow keys or W A S D to move the rectangle!"), 10, 90, 30, rl.GetColor(0x00FFFF77))  // Controls Text
-		rl.DrawText(fmt.Sprintf("Speed X : %0.1f\nSpeed Y: %0.1f\nX: %0.1f\nY: %0.1f\nGravity: %0.1f\nZoom: %0.1f", Rectangle.speedX, Rectangle.speedY, Rectangle.x + 150, Rectangle.y + 100, Gravity.Rectangle, camera.Zoom), 10, 120, 30, rl.GetColor(0x00FFFF77))  // Extra information Text
 		rl.DrawFPS(10, 10)  // Fps Text
 
 		rl.DrawCircleV(Cursor.cursor, 20, rl.GetColor(0xffff0044))  // Cursor indicator
