@@ -10,6 +10,11 @@
   - Scroll up and down to zoom in and out,
   - thats it.
 
+## Downloading
+  To download the Game go to the [Releases Page](https://github.com/mubduster/My-First-Go-Game/releases), and install the latest release
+  ### Manual Building
+  Yeah no. I am not going to include this, but you dont need any other dependencies other than Raylib, when you go to build the project. After you have done it, copy the build file and the textures folder and move them to a different folder, so that you can delete the project's files after you are done building.
+  
 ## Author
   Me! The author of this porject is [mubduster](https://github.com/mubduster/Go).
 
